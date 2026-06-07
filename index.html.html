@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz de Ciencias Naturales</title>
+<style>
+body{font-family:Arial,sans-serif;background:#1e1e2f;color:white;text-align:center;margin:0}
+.container{max-width:800px;margin:auto;padding:20px}
+button{padding:12px;margin:8px;border:none;border-radius:10px;cursor:pointer;width:90%}
+.answer{background:#3b82f6;color:white}
+#wrong{display:none;position:fixed;inset:0;background:#b00020;color:white;font-size:40px;
+align-items:center;justify-content:center;z-index:999}
+</style>
+</head>
+<body>
+<div id="wrong">NO TE LA SABES MMG</div>
+<div class="container">
+<h1>Quiz de Ciencias Naturales</h1>
+<p id="timer"></p>
+<p id="score"></p>
+<div id="game"></div>
+</div>
+<script>
+const questions=[
+{q:"¿Qué es la mecánica?",a:"Rama de la física que estudia cuerpos en reposo o movimiento",o:["Estudio de plantas","Rama de la física que estudia cuerpos en reposo o movimiento","Estudio del clima","Estudio de átomos"]},
+{q:"¿Qué es la cinemática?",a:"Estudio del movimiento de los cuerpos",o:["Estudio del movimiento de los cuerpos","Estudio de fuerzas","Estudio de células","Estudio del calor"]},
+{q:"¿Qué es la dinámica?",a:"Estudia las causas del movimiento",o:["Estudia las causas del movimiento","Estudia animales","Estudia energía solar","Estudia rocas"]},
+{q:"¿Qué es la trayectoria?",a:"Camino que sigue un objeto al moverse",o:["Peso","Camino que sigue un objeto al moverse","Masa","Volumen"]},
+{q:"¿Qué es el desplazamiento?",a:"Cambio de posición de un objeto",o:["Cambio de posición de un objeto","Tiempo","Fuerza","Rapidez"]},
+{q:"¿Qué es la velocidad media?",a:"Distancia recorrida entre tiempo",o:["Distancia recorrida entre tiempo","Masa por volumen","Fuerza por masa","Energía"]},
+{q:"¿Qué es la aceleración media?",a:"Cambio de velocidad dividido entre tiempo",o:["Cambio de velocidad dividido entre tiempo","Distancia","Peso","Frecuencia"]},
+{q:"Movimiento curvilíneo",a:"Trayectoria curva",o:["Trayectoria curva","Trayectoria recta","Reposo","Caída"]},
+{q:"Movimiento rectilíneo",a:"Trayectoria recta",o:["Trayectoria recta","Curva","Circular","Ondulada"]},
+{q:"¿Qué es MRU?",a:"Movimiento recto con velocidad constante",o:["Movimiento recto con velocidad constante","Movimiento acelerado","Movimiento circular","Reposo"]},
+{q:"¿Qué es MRUV?",a:"Movimiento recto con aceleración constante",o:["Movimiento recto con aceleración constante","Reposo","Movimiento circular","MRU"]},
+{q:"¿Qué es la distancia?",a:"Longitud de la trayectoria recorrida",o:["Longitud de la trayectoria recorrida","Desplazamiento","Peso","Masa"]},
+{q:"¿Qué es la rapidez?",a:"Distancia recorrida por unidad de tiempo",o:["Distancia recorrida por unidad de tiempo","Fuerza","Peso","Volumen"]},
+{q:"¿Qué es la rapidez instantánea?",a:"Rapidez en un momento específico",o:["Rapidez en un momento específico","Rapidez promedio","Peso","Aceleración"]},
+{q:"¿Qué es la velocidad instantánea?",a:"Rapidez con dirección y sentido",o:["Rapidez con dirección y sentido","Masa","Tiempo","Frecuencia"]},
+{q:"¿Qué es la aceleración?",a:"Cambio de velocidad",o:["Cambio de velocidad","Cambio de masa","Cambio de peso","Cambio de volumen"]},
+{q:"¿Qué es caída libre?",a:"Movimiento por acción de la gravedad",o:["Movimiento por acción de la gravedad","MRU","MRUV","Reposo"]},
+{q:"¿Qué es la gravedad?",a:"Aceleración que adquieren los cuerpos al caer",o:["Aceleración que adquieren los cuerpos al caer","Rapidez","Masa","Frecuencia"]},
+{q:"Movimiento circular uniforme",a:"Rapidez constante sobre una circunferencia",o:["Rapidez constante sobre una circunferencia","Recta","Curva variable","Reposo"]},
+{q:"¿Qué es un radián?",a:"Medida de un ángulo central",o:["Medida de un ángulo central","Velocidad","Tiempo","Fuerza"]},
+{q:"¿Qué es el período?",a:"Intervalo de tiempo",o:["Intervalo de tiempo","Fuerza","Masa","Peso"]},
+{q:"¿Qué es la frecuencia?",a:"Número de vueltas por unidad de tiempo",o:["Número de vueltas por unidad de tiempo","Peso","Volumen","Temperatura"]},
+{q:"¿Qué es la fuerza?",a:"Acción capaz de modificar movimiento o forma",o:["Acción capaz de modificar movimiento o forma","Tiempo","Distancia","Masa"]},
+{q:"¿Quién fue Isaac Newton?",a:"Físico, matemático y astrónomo inglés",o:["Físico, matemático y astrónomo inglés","Químico","Biólogo","Médico"]},
+{q:"Primera ley de Newton",a:"Ley de la inercia",o:["Ley de la inercia","Ley de gravedad","Ley eléctrica","Ley térmica"]},
+{q:"Segunda ley de Newton",a:"F=m·a",o:["F=m·a","E=mc²","V=d/t","a=b+c"]},
+{q:"Fuerza normal",a:"Ejercida por una superficie",o:["Ejercida por una superficie","Imán","Electricidad","Viento"]},
+{q:"Fuerza de fricción",a:"Se opone al movimiento",o:["Se opone al movimiento","Aumenta velocidad","Produce luz","Produce sonido"]},
+{q:"Fuerza de tensión",a:"Transmitida por una cuerda",o:["Transmitida por una cuerda","Por imán","Por calor","Por gravedad"]},
+{q:"Fuerza magnética",a:"Ejercida por imanes",o:["Ejercida por imanes","Por agua","Por aire","Por sonido"]},
+{q:"Fuerza eléctrica",a:"Interacción entre cargas",o:["Interacción entre cargas","Por masa","Por tiempo","Por volumen"]}
+];
+let i=0,score=0,time=20,practice=false;
+function show(){
+if(i>=questions.length){
+document.getElementById("game").innerHTML=`<h2>Terminaste</h2><h3>Puntuación: ${score}/${questions.length}</h3><button onclick="startPractice()">Modo práctica</button>`;return;}
+let q=questions[i];
+document.getElementById("game").innerHTML="<h2>"+q.q+"</h2>"+q.o.map(x=>`<button class='answer' onclick='ans("${x.replace(/"/g,'')}')'>${x}</button>`).join("");
+time=20;
+}
+function ans(v){
+let q=questions[i];
+if(v===q.a) score++;
+else{let w=document.getElementById("wrong");w.style.display="flex";setTimeout(()=>w.style.display="none",1200);}
+document.getElementById("score").innerText="Puntos: "+score;
+i++;show();
+}
+setInterval(()=>{
+if(i<questions.length){
+time--;
+document.getElementById("timer").innerText="Tiempo: "+time;
+if(time<=0){i++;show();}
+}
+},1000);
+function startPractice(){
+practice=true;i=0;score=0;
+alert("Modo práctica: repasa las respuestas correctas mientras juegas.");
+show();
+}
+show();
+</script>
+</body>
+</html>
